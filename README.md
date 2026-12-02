@@ -110,4 +110,3 @@ For this study, cite **Evaluating LLM-Based Evaluators for Reference-Free, Multi
 
 The code and independently generated synthetic fixtures are distributed under the [MIT License](LICENSE), following the reference repository's licensing approach. External packages, model checkpoints, and any separately supplied documents or study data retain their own licenses and access terms.
 
-See [release instructions and suggested code-availability wording](docs/RELEASE.md) before publishing.
