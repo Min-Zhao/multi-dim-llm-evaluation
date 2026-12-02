@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cla-qa-evaluation"
+version = "0.1.0"
+description = "Code companion for multidimensional LLM evaluation with synthetic examples"
+readme = "README.md"
+license = {file = "LICENSE"}
+authors = [{name = "Min Zhao"}]
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.26,<3", "pandas>=2.2,<3", "scipy>=1.12,<2", "scikit-learn>=1.4,<2", "irrCAC>=0.4,<1", "pingouin>=0.5,<1", "textstat>=0.7,<1"]
+
+[project.urls]
+Repository = "https://github.com/Min-Zhao/multi-dim-llm-evaluation"
+Issues = "https://github.com/Min-Zhao/multi-dim-llm-evaluation/issues"
+
+[project.optional-dependencies]
+rag = ["langchain-text-splitters>=0.3,<2", "transformers>=4.45,<5", "torch>=2.4,<3", "sentence-transformers>=3.2,<6", "pypdf>=5,<7", "python-docx>=1.1,<2"]
+
+[project.scripts]
+cla-eval = "cla_eval.cli:main"
+cla-rag = "cla_eval.rag.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
