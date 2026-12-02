@@ -2,7 +2,7 @@
 
 Code companion for **Evaluating LLM-Based Evaluators for Reference-Free, Multi-Dimensional Assessment of Generated Medical Answers with Physician Validation**.
 
-This repository organizes the reference-free evaluator rubrics and agreement analyses used in the CLA question-answering study, and includes an answer-generation RAG implementation reconstructed from the supplementary methods. It includes completely synthetic data for demonstrating the workflow. **Bundled data and outputs cannot reproduce the manuscript's numerical findings.** No original questions, generated medical answers, physician comments, or manuscript files are included.
+This repository organizes the reference-free evaluator rubrics and agreement analyses used in the CLA question-answering study, and includes an answer-generation RAG implementation reconstructed from the supplementary methods. It includes completely synthetic data for demonstrating the workflow.
 
 ## Overview
 
@@ -14,7 +14,6 @@ Included components:
 - Answer-generation RAG code reconstructed from the supplementary methods, with offline mock and optional Azure backends.
 - Seeded synthetic questions, answers, and ratings for running the example without study records.
 
-The public companion-repository format follows [llm-eval-rare-disease](https://github.com/Min-Zhao/llm-eval-rare-disease), with documented code, prompt templates, and synthetic example inputs.
 
 ## Answer-generation RAG pipeline
 
@@ -106,7 +105,6 @@ With all analysis dependencies installed, run the full suite with `python -m uni
 
 For this study, cite **Evaluating LLM-Based Evaluators for Reference-Free, Multi-Dimensional Assessment of Generated Medical Answers with Physician Validation**. Publication details are pending.
 
-Software citation metadata is provided in [CITATION.cff](CITATION.cff). Cite the exact software version used. Add the DOI of an archived release when available.
 
 ## License
 
