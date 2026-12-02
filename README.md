@@ -1,6 +1,6 @@
 # Multi-dimensional LLM evaluation
 
-Code companion for **Evaluating LLM-Based Evaluators for Reference-Free, Multi-Dimensional Assessment of Generated Medical Answers with Physician Validation**.
+Code, prompt templates, and synthetic example data for manuscript titled **Evaluating LLM-Based Evaluators for Reference-Free, Multi-Dimensional Assessment of Generated Medical Answers with Physician Validation**.
 
 This repository organizes the reference-free evaluator rubrics and agreement analyses used in the CLA question-answering study, and includes an answer-generation RAG implementation reconstructed from the supplementary methods. It includes completely synthetic data for demonstrating the workflow.
 
