@@ -2,6 +2,8 @@
 
 Python tools for scoring and analyzing LLM-generated answers across accuracy, completeness, relevance, and safety. Includes evaluator prompts, physician-reference agreement metrics, question-level bootstrap intervals, and an optional RAG pipeline.
 
+This study evaluates LLMs as reference-free assessors of answers to patient questions about complex lymphatic anomalies (CLAs). It examines accuracy, completeness, relevance, safety, and overall answer rankings, with physician assessments used to validate the automated evaluations. The aim is to characterize agreement with physicians and identify strengths and limitations of LLM-based evaluation in a rare-disease question-answering setting.
+
 ## Features
 
 - Reference-free scoring and ranking prompt templates.
