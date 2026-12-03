@@ -1,7 +1,7 @@
 cff-version: 1.2.0
-message: "Please cite this software version and the accompanying study; see README.md for the manuscript title."
+message: "If you use this software, please cite the version used."
 type: software
-title: "CLA QA Evaluation: Multidimensional Evaluation of Medical Answers"
+title: "Multi-dimensional LLM Evaluation"
 authors:
   - family-names: Zhao
     given-names: Min
@@ -10,9 +10,8 @@ url: "https://github.com/Min-Zhao/multi-dim-llm-evaluation"
 version: 0.1.0
 license: MIT
 abstract: >-
-  Code companion with reference-free evaluator prompts, agreement analysis,
-  a reconstructed answer-generation RAG pipeline, and independently generated
-  synthetic example data. Bundled data do not reproduce study results.
+  Python tools for reference-free scoring of LLM-generated answers, agreement
+  analysis, and retrieval-augmented generation, with synthetic example data.
 keywords:
   - large language models
   - evaluation

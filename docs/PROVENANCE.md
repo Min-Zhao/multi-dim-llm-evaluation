@@ -1,4 +1,4 @@
-# Provenance and analysis scope
+# Implementation provenance and analysis assumptions
 
 The source project is `llm_multi_dims_eval`.
 
@@ -20,3 +20,9 @@ The synthetic rankings are random permutations. Synthetic text describes invente
 Local validation: see VALIDATION.md. No claim of full statistical equivalence to the original manuscript tables is made.
 
 The RAG reconstruction and its distinct offline and live paths are described in [RAG_PIPELINE.md](RAG_PIPELINE.md). No original medical documents or credentials were copied into the repository.
+
+## Research context
+
+The evaluation prompts and agreement functions were organized from work for **Evaluating LLM-Based Evaluators for Reference-Free, Multi-Dimensional Assessment of Generated Medical Answers with Physician Validation**. The repository contains synthetic examples rather than original study inputs; these examples cannot reproduce the reported numerical findings. Original-data access is described separately in the manuscript's Data Availability statement.
+
+The [related rare-disease evaluation repository](https://github.com/Min-Zhao/llm-eval-rare-disease) informed the initial repository organization. Software citation metadata is available in [CITATION.cff](../CITATION.cff).

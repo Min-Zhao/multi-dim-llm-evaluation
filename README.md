@@ -1,33 +1,18 @@
 # Multi-dimensional LLM evaluation
 
-Code, prompt templates, and synthetic example data for manuscript titled **Evaluating LLM-Based Evaluators for Reference-Free, Multi-Dimensional Assessment of Generated Medical Answers with Physician Validation**.
+Python tools for scoring and analyzing LLM-generated answers across accuracy, completeness, relevance, and safety. Includes evaluator prompts, physician-reference agreement metrics, question-level bootstrap intervals, and an optional RAG pipeline.
 
-This repository organizes the reference-free evaluator rubrics and agreement analyses used in the CLA question-answering study, and includes an answer-generation RAG implementation reconstructed from the supplementary methods. It includes completely synthetic data for demonstrating the workflow.
+## Features
 
-## Overview
+- Reference-free scoring and ranking prompt templates.
+- Live dimension scoring through Ollama, with raw JSONL response logs.
+- Score summaries, ordinal and binary agreement, readability metrics, safety flag counts, and ranking proportions.
+- Dense/sparse retrieval, cross-encoder reranking, and three answer-generation modes.
+- Deterministic synthetic inputs and an offline RAG demo.
 
-Included components:
+## Installation
 
-- Full reference-free accuracy, completeness, relevance, safety, and ranking prompt templates.
-- Optional live scoring through a user-supplied Ollama model.
-- Physician-reference agreement analysis and question-level bootstrap intervals.
-- Answer-generation RAG code reconstructed from the supplementary methods, with offline mock and optional Azure backends.
-- Seeded synthetic questions, answers, and ratings for running the example without study records.
-
-
-## Answer-generation RAG pipeline
-
-The repository includes ingestion, chunking, dense/sparse retrieval, candidate deduplication, cross-encoder reranking, and the three answer-generation prompts. The Azure path follows the documented pipeline. Method settings are validated in one configuration object; ingestion, retrieval, model adapters, and run logging are separate modules. An offline mock path runs with only Python:
-
-```bash
-PYTHONPATH=src python3 -m cla_eval.rag demo
-```
-
-This produces standalone, domain-restricted, and domain-augmented mock answers plus retrieval and generation logs. See [RAG pipeline instructions and methods mapping](docs/RAG_PIPELINE.md) for live Azure setup, dependencies, and settings that require confirmation. This is a reconstructed implementation; the original generation source was not found locally.
-
-## Quick start
-
-Requires Python 3.10 or newer. Clone the public repository, then run:
+Requires Python 3.10 or newer.
 
 ```bash
 git clone https://github.com/Min-Zhao/multi-dim-llm-evaluation.git
@@ -35,78 +20,105 @@ cd multi-dim-llm-evaluation
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e .
-cla-eval demo --data outputs/example_inputs --output outputs/example_analysis --bootstrap 10
-python -m unittest discover -s tests -v
 ```
 
-The demo regenerates 152 fictional questions with three answers each, five simulated LLM evaluators, and three simulated physician reviewers for a 15-question subset. Names label simulated raters; no model is called. All text and ratings are created independently of the research dataset. The command above uses 10 bootstrap draws for a smoke run and writes newly generated inputs under `outputs/example_inputs/`. For the documented analysis setting, use `--bootstrap 1000` with an appropriate output location.
+## Quick start
 
-Example outputs under `outputs/example_analysis/`: score summaries; ordinal and binary agreement; question-cluster bootstrap confidence intervals; answer length and readability; safety flag counts; and best-rank proportions. Undefined metrics appear as empty CSV cells.
+Generate synthetic inputs and run the analysis:
 
-## Example data and study-data availability
+```bash
+cla-eval demo --data outputs/example_inputs --output outputs/example_analysis --bootstrap 10
+```
 
-All files under [`data/synthetic/`](data/synthetic/README.md) are example fixtures. The analysis example contains 456 fictional answers, 2,280 simulated LLM ratings, and 135 simulated physician ratings. The separate RAG example contains three fictional source documents and three questions. No live model is called by either demo.
+The example generates 152 fictional questions with three answers each, five simulated evaluators, and three simulated physician reviewers for a 15-question subset. It runs locally without model calls. Use `--bootstrap 1000` for more bootstrap draws.
 
-To analyze the bundled ratings without regenerating them:
+Results are written under `outputs/example_analysis/`:
+
+| File | Contents |
+| --- | --- |
+| `score_summary.csv` | Score means, standard deviations, and counts |
+| `agreement.csv` | Agreement estimates and bootstrap intervals |
+| `answer_characteristics.csv` | Word counts and readability summaries |
+| `paired_safety_flags.csv` | Evaluator and physician-reference flags |
+| `safety_contingency.csv`, `safety_flags.csv` | Safety counts and proportions |
+| `best_rank_proportion.csv` | Best-ranked answer proportions |
+| `run_metadata.json` | Seed, bootstrap count, and input counts |
+
+Undefined metrics are written as empty CSV cells. See [validation and known limitations](docs/VALIDATION.md) for metric caveats.
+
+## Usage
+
+### Analyze existing ratings
 
 ```bash
 cla-eval analyze --data data/synthetic --output outputs/bundled_example --bootstrap 10
 ```
 
-Use these files to inspect the schema and exercise the software. Their scores, rankings, prevalence, and generated summaries do not represent observed study performance. Original study-data access is addressed separately in the manuscript's Data Availability statement.
-
-The repository is a code companion with a runnable synthetic example. It does not currently reproduce every manuscript table or figure. Known statistical limitations, including ordinal AC2 handling of fractional physician means, are recorded in [provenance](docs/PROVENANCE.md) and [validation](docs/VALIDATION.md).
-
-## Repository contents
-
-| Path | Purpose |
-| --- | --- |
-| `src/cla_eval/rag/` | RAG generation, backend adapters, and generation prompts |
-| `configs/rag.json` | Reported retrieval settings and explicit unknowns |
-| `data/synthetic/rag_documents/` | Fictional retrieval documents |
-| `src/cla_eval/prompts.py` | Original accuracy, completeness, relevance, safety, and ranking rubrics |
-| `src/cla_eval/evaluate.py` | Optional live dimension scoring with raw JSONL response logs |
-| `src/cla_eval/agreement.py` | Extracted study agreement and cluster-bootstrap functions |
-| `src/cla_eval/cli.py` | Standalone analysis entry point |
-| `src/cla_eval/synthetic.py` | Seeded fictional-data generator |
-| `data/synthetic/` | Demonstration inputs |
-| `docs/` | Schema, provenance, and publication instructions |
-| `tests/` | Synthetic integrity, parser, and resampling checks |
-
-## Optional live scoring
-
-With an Ollama server running and an appropriate model already installed:
-
-```bash
-python -m cla_eval.evaluate --model YOUR_INSTALLED_MODEL --output outputs/live.jsonl
-```
-
-This makes four separate calls per answer at temperature 0. Responses, validation failures, and network errors are logged per dimension; failures are never converted to scores. The ranking prompt is provided for transparency but the live runner does not execute rankings. Live JSONL logs require deliberate review and conversion to the ratings schema before analysis. Live scoring is optional and is not needed for the synthetic demo.
-
-## Analyze other data
+For your own inputs, provide `answers.csv` and `ratings.csv` using the [input schema](docs/DATA_SCHEMA.md):
 
 ```bash
 cla-eval analyze --data data/private --output outputs/private --bootstrap 1000
 ```
 
-Prepare `answers.csv` and `ratings.csv` using [the schema](docs/DATA_SCHEMA.md). Original inputs are not bundled. See [provenance and limitations](docs/PROVENANCE.md) before interpreting results. The demonstration is an organized code companion, not a validated reproduction of every manuscript table or figure.
+### Score answers with Ollama
 
-## Development checks
+Start an Ollama server and install the model you want to use, then run:
 
-Run the dependency-free RAG tests from the repository root:
+```bash
+python -m cla_eval.evaluate \
+  --input data/synthetic/answers.csv \
+  --model YOUR_INSTALLED_MODEL \
+  --output outputs/live.jsonl
+```
+
+The runner makes four calls per answer at temperature 0 and logs results and errors per dimension. Review and convert the JSONL results to the ratings schema before analysis. Ranking templates are included; the live runner executes dimension scoring only.
+
+### Run the RAG demo
+
+The offline retrieval and generation demo requires only Python:
+
+```bash
+PYTHONPATH=src python3 -m cla_eval.rag demo
+```
+
+It produces nine labeled mock answers plus retrieval and generation logs. For another run, use new `--index` and `--output` paths. See the [RAG guide](docs/RAG_PIPELINE.md) for configuration, Azure setup, and optional neural dependencies.
+
+## Example data
+
+[`data/synthetic/`](data/synthetic/README.md) contains fictional questions, answers, simulated ratings, and retrieval documents. The analysis and RAG fixtures are separate examples. Their values illustrate software behavior and do not represent measured model performance.
+
+## Project structure
+
+```text
+src/cla_eval/
+  cli.py          Analysis commands
+  agreement.py    Agreement metrics and cluster bootstrap
+  evaluate.py     Ollama scoring runner
+  prompts.py      Evaluation prompt templates
+  synthetic.py    Seeded example-data generator
+  rag/            Ingestion, retrieval, reranking, and generation
+configs/          RAG configuration
+data/            Synthetic example inputs
+docs/            Input schema, pipeline guide, and implementation notes
+tests/           Unit and workflow tests
+```
+
+## Development
+
+Run the full suite after installing the package:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+Run the dependency-free RAG tests without installing the package:
 
 ```bash
 PYTHONPATH=src python3 -m unittest discover -s tests -p 'test_rag*.py' -v
 ```
 
-With all analysis dependencies installed, run the full suite with `python -m unittest discover -s tests -v`. After installation, `cla-rag` is also available as an alternative to `python -m cla_eval.rag`.
-
-## Citation
-
-For this study, cite **Evaluating LLM-Based Evaluators for Reference-Free, Multi-Dimensional Assessment of Generated Medical Answers with Physician Validation**. Publication details are pending.
-
+See [release instructions](docs/RELEASE.md) for maintainer tasks and [implementation provenance](docs/PROVENANCE.md) for source history and analysis assumptions.
 
 ## License
 
-The code and independently generated synthetic fixtures are distributed under the [MIT License](LICENSE), following the reference repository's licensing approach. External packages, model checkpoints, and any separately supplied documents or study data retain their own licenses and access terms.
-
+[MIT](LICENSE). External packages, model checkpoints, and separately supplied data retain their own terms.

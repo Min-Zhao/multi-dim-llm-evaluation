@@ -1,6 +1,6 @@
 # Synthetic demonstration inputs
 
-Generated independently from all study records using seed 2026. All questions concern fictional conditions. Ratings are random simulations and do not encode measured evaluator or physician performance. These files are for exercising the software and illustrating its input schema.
+The analysis fixtures are generated with seed 2026. Questions concern fictional conditions, and ratings are simulated. These files exercise the software and illustrate its input schema.
 
 | Input | Contents |
 | --- | --- |
@@ -27,4 +27,4 @@ This generator writes `answers.csv` and `ratings.csv`; it does not regenerate th
 
 See [the input schema](../../docs/DATA_SCHEMA.md) for column definitions and [the RAG instructions](../../docs/RAG_PIPELINE.md) for the separate retrieval example.
 
-Original study data are not included here. Access to the records underlying manuscript results must be described separately in the manuscript's Data Availability statement. Synthetic inputs and their outputs cannot establish numerical reproduction of the study.
+The fixtures are synthetic examples; their scores and outputs do not represent measured evaluator or physician performance.

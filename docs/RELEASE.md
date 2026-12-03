@@ -1,35 +1,31 @@
-# Publishing this code companion
+# Release workflow
 
-## Release scope
+## Validation
 
-This repository follows the public companion-code pattern used by [llm-eval-rare-disease](https://github.com/Min-Zhao/llm-eval-rare-disease): code, full prompt templates, installation instructions, synthetic example inputs, citation information, and an MIT license. It is a separate software project for the multidimensional evaluator study. Do not copy the reference repository's paper citation, data-availability claims, or results into this release.
-
-Synthetic examples are sufficient to demonstrate how to run the code. They do not replace access to the study records underlying published results. Keep the manuscript's original-data availability statement separate and accurate.
-
-## Before public release
-
-1. Check the code, provenance, input schema, and final manuscript methods for consistency. Resolve the statistical issues recorded in the validation/provenance documentation before relying on the analysis output.
-2. Review the included MIT license and author metadata for consistency with contributor and institutional ownership. External dependencies and model/data assets retain their own terms.
-3. Run the tests and analysis example in a fresh environment with all analysis dependencies. Confirm the GitHub Actions jobs succeed. The offline mock tests do not validate live Azure inference or manuscript numerical reproduction.
-4. The public destination is [Min-Zhao/multi-dim-llm-evaluation](https://github.com/Min-Zhao/multi-dim-llm-evaluation). To push subsequent local commits:
+From a fresh environment, install the package and run:
 
 ```bash
-git remote set-url origin https://github.com/Min-Zhao/multi-dim-llm-evaluation.git
-git push -u origin main
+python -m pip install -e .
+python -m unittest discover -s tests -v
+cla-eval demo --data outputs/release_inputs --output outputs/release_analysis --bootstrap 10
+PYTHONPATH=src python -m cla_eval.rag demo --index outputs/release_index.json --output outputs/release_rag
 ```
 
-5. Verify that the published repository is accessible without signing in. The repository URL is included in `CITATION.cff`; use the same URL in the manuscript. Finalize the paper citation when available; do not invent publication details.
-6. Create a versioned release matching `pyproject.toml` and `CITATION.cff`. Preferably archive the release with a DOI and add that DOI to the software citation metadata.
-7. Check the manuscript's Data Availability statement and dataset citations against the actual archived study inputs. If AI assisted code preparation, check the journal's disclosure requirements for the manuscript and cover letter.
+Use fresh output paths for the RAG demo. Check [known limitations](VALIDATION.md) and confirm both GitHub Actions jobs pass. Live Azure and neural inference require separate validation.
 
-## Suggested code-availability statement
+## Versioning
 
-After verifying public access, use this wording:
+1. Update the version in `pyproject.toml` and `CITATION.cff` together.
+2. Review dependency ranges, CLI examples, and the input schema.
+3. Check that tracked data are the intended synthetic fixtures and that credentials and private inputs are excluded.
+4. Commit the release changes and push `main` to [Min-Zhao/multi-dim-llm-evaluation](https://github.com/Min-Zhao/multi-dim-llm-evaluation).
+5. Create a Git tag and GitHub release matching the package version. Summarize changes and known limitations in the release notes.
+6. If archiving the release with a DOI, add the identifier to `CITATION.cff`.
 
-> Evaluation prompts, analysis code, and an answer-generation RAG implementation reconstructed from the documented methods are available at [https://github.com/Min-Zhao/multi-dim-llm-evaluation](https://github.com/Min-Zhao/multi-dim-llm-evaluation). The repository includes independently generated synthetic example questions, answers, and ratings to demonstrate software use. These examples do not reproduce the study findings. Availability of the original study data is described separately in the Data Availability statement.
+The default remote is `origin`. With GitHub authentication configured:
 
-State the released version or archived DOI alongside the URL when available. Do not describe the reconstructed RAG code as the original generation implementation or claim that all manuscript tables and figures can be reproduced by this release.
+```bash
+git push origin main
+```
 
-## Journal guidance
-
-[JAMIA Open's author instructions](https://academic.oup.com/jamiaopen/pages/general_instructions) encourage public code for Research and Applications articles and require a public code-repository link for Application Notes. They require a Data Availability statement and address repeatability using archived data. A synthetic example demonstrates software use; article-level data compliance needs a separate check against the actual manuscript and study-data archive.
+See [provenance](PROVENANCE.md) for source history and research context.
